@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento — Para Belén</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-wine: #4b0c18;
+      --bg-wine-dark: #2c050d;
+      --cream: #fbf5eb;
+      --cream-soft: #f5ead8;
+      --crimson: #b8152b;
+      --crimson-dark: #7d0b1b;
+      --rose-box: #f2d5da;
+      --gold: #e6bd54;
+      --gold-bright: #ffd966;
+      --gold-dark: #9c7219;
+      --ink: #2b1418;
+      --muted: #6e5358;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #681222 0%, var(--bg-wine) 52%, var(--bg-wine-dark) 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ================= PANTALLA DE BIENVENIDA Y DOBLE PUERTA ================= */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      background: radial-gradient(circle at center, #691323 0%, #3b0812 75%, #230309 100%);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #welcome-screen.hidden-screen {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-kicker {
+      font-size: 0.92rem;
+      color: rgba(251, 245, 235, 0.85);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .door-arch-wrapper {
+      position: relative;
+      width: min(270px, 68vw);
+      height: min(350px, 84vw);
+      perspective: 1200px;
+      margin-bottom: 18px;
+    }
+
+    .arch-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      border-radius: 140px 140px 12px 12px;
+      padding: 12px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), 0 0 35px rgba(230, 189, 84, 0.14);
+      overflow: hidden;
+    }
+
+    .arch-inner-glow {
+      position: absolute;
+      inset: 12px;
+      border-radius: 130px 130px 6px 6px;
+      background: radial-gradient(circle at center, #fff3c4 0%, #f3c65f 55%, #b67e1d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4d2f04;
+      font-family: 'Lora', serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .doors-pair {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 130px 130px 6px 6px;
+      overflow: hidden;
+    }
+
+    .single-door {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(180deg, #c91830 0%, #9b0f22 100%);
+      border: 1px solid rgba(255, 225, 175, 0.25);
+      transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .single-door.left {
+      transform-origin: left center;
+      border-right: 1.5px solid #5c0612;
+    }
+
+    .single-door.right {
+      transform-origin: right center;
+      border-left: 1.5px solid #5c0612;
+    }
+
+    .door-arch-wrapper.opening .single-door.left {
+      transform: rotateY(-108deg);
+    }
+
+    .door-arch-wrapper.opening .single-door.right {
+      transform: rotateY(108deg);
+    }
+
+    .door-arch-wrapper.opening {
+      transform: scale(1.45);
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease 0.3s;
+    }
+
+    .knob {
+      position: absolute;
+      top: 56%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff0a8, #b8861d);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .single-door.left .knob { right: 10px; }
+    .single-door.right .knob { left: 10px; }
+
+    .wreath {
+      position: absolute;
+      top: 28%;
+      left: 100%;
+      transform: translate(-50%, -50%);
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 11px solid #2e7d46;
+      box-shadow: inset 0 0 0 2px #1c542d, 0 5px 12px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .door-arch-wrapper.opening .wreath {
+      opacity: 0;
+    }
+
+    .wreath::before {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 12px;
+      background: #d91e36;
+      border-radius: 4px;
+    }
+
+    .welcome-title {
+      font-family: 'Lora', serif;
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      font-weight: 400;
+      margin: 4px 0 4px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .welcome-title span.script-para {
+      font-style: italic;
+      font-size: 0.72em;
+      margin-right: 6px;
+    }
+
+    .welcome-title strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+    }
+
+    .welcome-from {
+      font-size: 0.95rem;
+      color: rgba(251, 245, 235, 0.8);
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .btn-open-gift {
+      background: var(--cream);
+      color: var(--bg-wine-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .btn-open-gift:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+    }
+
+    /* ================= VISTA PRINCIPAL DEL CALENDARIO ================= */
+    #calendar-app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 14px 48px;
+    }
+
+    .cal-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .cal-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(251, 245, 235, 0.72);
+      margin-bottom: 4px;
+    }
+
+    .cal-heading {
+      font-family: 'Lora', serif;
+      font-size: clamp(2rem, 7vw, 2.9rem);
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .cal-heading .para-italic {
+      font-style: italic;
+      font-size: 0.68em;
+      margin-right: 6px;
+    }
+
+    .cal-heading strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+    }
+
+    .cal-subtitle {
+      margin: 8px 0 0;
+      font-size: 0.92rem;
+      color: rgba(251, 245, 235, 0.82);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill-status {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream-soft);
+    }
+
+    .btn-pdf-main {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #362003;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease;
+    }
+
+    .btn-pdf-main.visible {
+      display: inline-flex;
+    }
+
+    .btn-pdf-main:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Cuadrícula tipo mosaico / bento adaptable a móvil */
+    .doors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .doors-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .door-card.span-2-col {
+        grid-column: span 2;
+      }
+      .door-card.span-2-row {
+        grid-row: span 2;
+      }
+    }
+
+    .door-card {
+      position: relative;
+      min-height: 92px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(246, 211, 134, 0.55);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .door-card.span-2-row {
+      min-height: 194px;
+    }
+
+    .door-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Estilos de envoltorio según día */
+    .box-crimson {
+      background: linear-gradient(145deg, #be152c, #8c0c1d);
+      color: var(--cream);
+    }
+
+    .box-cream {
+      background: linear-gradient(145deg, #fbf3e4, #e7d6ba);
+      color: var(--crimson);
+    }
+
+    .box-rose {
+      background: linear-gradient(145deg, #f5d8dd, #e3b4bd);
+      color: var(--crimson);
+    }
+
+    /* Puerta 24 especial dorada con estrella */
+    .door-card.door-24 {
+      background: linear-gradient(145deg, #ffe385 0%, #e5b238 55%, #b68114 100%);
+      color: #422702;
+      border: 2px solid #fff2b2;
+      box-shadow: 0 0 24px rgba(255, 217, 102, 0.35);
+    }
+
+    .door-card.door-24::after {
+      content: "★";
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      font-size: 1.55rem;
+      color: #fff6c2;
+      text-shadow: 0 2px 6px rgba(92, 56, 3, 0.55);
+      line-height: 1;
+    }
+
+    /* Listones cruzados del regalo */
+    .ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 14px;
+      transform: translateX(-50%);
+      background: rgba(242, 203, 114, 0.72);
+      pointer-events: none;
+    }
+
+    .ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 14px;
+      transform: translateY(-50%);
+      background: rgba(242, 203, 114, 0.72);
+      pointer-events: none;
+    }
+
+    .bow-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3bd 0%, #dfb047 80%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .door-num {
+      position: relative;
+      z-index: 3;
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .door-card.opened {
+      background: #f5ebd8 !important;
+      color: var(--ink) !important;
+      border-style: dashed;
+    }
+
+    .door-card.opened .ribbon-v,
+    .door-card.opened .ribbon-h,
+    .door-card.opened .bow-center,
+    .door-card.opened::after {
+      display: none;
+    }
+
+    .opened-badge {
+      position: relative;
+      z-index: 3;
+      margin-left: auto;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(184, 21, 43, 0.12);
+      color: var(--crimson);
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+
+    .cal-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(251, 245, 235, 0.72);
+    }
+
+    .demo-toggle-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid rgba(251, 245, 235, 0.25);
+      color: rgba(251, 245, 235, 0.75);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* ================= MODAL DE CARTA / REGALO ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(18, 2, 6, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 24px 22px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      animation: popIn 0.26s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .day-sq {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--crimson);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .letter-meta-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .letter-date-title {
+      font-family: 'Lora', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 2px 0 0;
+      color: var(--ink);
+    }
+
+    .close-btn {
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(43, 20, 24, 0.08);
+      color: var(--ink);
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .letter-body {
+      font-family: 'Lora', serif;
+      font-size: 1.08rem;
+      line-height: 1.72;
+      color: #261215;
+      white-space: pre-line;
+    }
+
+    .gift-media-box {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .gift-media-box img {
+      width: 100%;
+      border-radius: 14px;
+      max-height: 340px;
+      object-fit: cover;
+    }
+
+    .gift-media-box audio,
+    .gift-media-box video {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    .gift-media-box iframe {
+      width: 100%;
+      height: 220px;
+      border: none;
+      border-radius: 14px;
+    }
+
+    .vale-box {
+      background: #fff8e7;
+      border: 1.5px dashed #d4a338;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #4d3206;
+    }
+
+    .vale-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: #9e6e0e;
+      margin-bottom: 4px;
+    }
+
+    .link-pill {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--crimson);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .letter-sign {
+      margin-top: 24px;
+      text-align: right;
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #7c2735;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA INICIAL CON LAS DOS PUERTAS -->
+  <section id="welcome-screen" aria-label="Bienvenida">
+    <div class="welcome-kicker">Alguien ha preparado algo para ti</div>
+
+    <div class="door-arch-wrapper" id="door-arch">
+      <div class="arch-frame">
+        <div class="arch-inner-glow">
+          Entrando a tu calendario de diciembre...
+        </div>
+        <div class="doors-pair" style="position:absolute; inset:12px;">
+          <div class="single-door left">
+            <div class="knob"></div>
+          </div>
+          <div class="single-door right">
+            <div class="knob"></div>
+          </div>
+          <div class="wreath"></div>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="welcome-title">
+      <span class="script-para">Para</span><strong>Belén</strong>
+    </h1>
+    <div class="welcome-from">De parte de Justin</div>
+    <button class="btn-open-gift" id="btn-enter" type="button">Abrir mi regalo</button>
+  </section>
+
+  <!-- TABLERO DEL CALENDARIO -->
+  <main id="calendar-app">
+    <header class="cal-header">
+      <div class="cal-kicker">CALENDARIO DE ADVIENTO</div>
+      <h2 class="cal-heading">
+        <span class="para-italic">Para</span><strong>Belén</strong>
+      </h2>
+      <p class="cal-subtitle" id="doors-counter">Cargando puertas...</p>
+
+      <div class="top-actions">
+        <span class="pill-status" id="today-label">Diciembre</span>
+        <button class="btn-pdf-main" id="btn-download-pdf" type="button">
+          Descargar recuerdo en PDF
+        </button>
+      </div>
+    </header>
+
+    <section class="doors-grid" id="doors-grid" aria-label="Puertas del calendario"></section>
+
+    <footer class="cal-footer">
+      <div>Hecho con cariño por Justin</div>
+      <button class="demo-toggle-btn" id="btn-demo-mode" type="button">
+        Modo prueba de fechas: OFF
+      </button>
+    </footer>
+  </main>
+
+  <!-- MODAL PARA LEER CARTA / REGALO -->
+  <div class="modal-backdrop" id="gift-modal" role="dialog" aria-modal="true">
+    <div class="letter-card" id="letter-card">
+      <div class="letter-top">
+        <div class="day-sq" id="modal-day-num">1</div>
+        <div>
+          <div class="letter-meta-kicker" id="modal-door-label">PUERTA 1</div>
+          <h3 class="letter-date-title" id="modal-date-title">1 de diciembre</h3>
+        </div>
+        <button class="close-btn" id="btn-close-modal" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="letter-body" id="modal-text"></div>
+      <div class="gift-media-box" id="modal-media"></div>
+      <div class="letter-sign">Con cariño, Justin</div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AVISO CUANDO AÚN NO ES EL DÍA -->
+  <div class="modal-backdrop" id="locked-modal" role="dialog" aria-modal="true">
+    <div class="letter-card" style="text-align:center;">
+      <button class="close-btn" id="btn-close-locked" type="button" aria-label="Cerrar" style="position:absolute; right:16px; top:16px;">✕</button>
+      <div class="letter-meta-kicker">AÚN NO ES SU DÍA</div>
+      <h3 class="letter-date-title" id="locked-title" style="margin-top:8px;">Todavía falta para este regalo</h3>
+      <p style="font-size:0.95rem; color:var(--muted); margin:12px 0 18px;" id="locked-desc"></p>
+      <button class="btn-open-gift" id="btn-ok-locked" type="button" style="background:var(--crimson); color:#fff; padding:10px 22px; font-size:0.9rem;">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "calendario_adviento_belen_abiertas_v1";
+    const MONTH_INDEX = 11; // Diciembre (0-indexed)
+    const TOTAL_DOORS = 24;
+
+    // Distribución visual inspirada en el mosaico con puerta 24 destacada
+    const LAYOUT_CONFIG = {
+      9:  { box: "box-crimson", spanCol: true },
+      16: { box: "box-crimson", spanRow: true },
+      18: { box: "box-cream" },
+      21: { box: "box-cream" },
+      20: { box: "box-rose" },
+      14: { box: "box-crimson" },
+      22: { box: "box-rose" },
+      5:  { box: "box-cream" },
+      11: { box: "box-rose" },
+      8:  { box: "box-cream" },
+      2:  { box: "box-crimson" },
+      23: { box: "box-cream" },
+      10: { box: "box-crimson" },
+      1:  { box: "box-crimson" },
+      3:  { box: "box-crimson" },
+      4:  { box: "box-cream" },
+      15: { box: "box-crimson" },
+      12: { box: "box-crimson" },
+      17: { box: "box-cream" },
+      13: { box: "box-rose" },
+      6:  { box: "box-crimson" },
+      19: { box: "box-rose" },
+      7:  { box: "box-cream" },
+      24: { box: "box-24", spanCol: true }
+    };
+
+    let giftsData = {};
+    let openedDoors = new Set();
+    let demoUnlockAll = false;
+
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) openedDoors = new Set(arr);
+        }
+      } catch (e) {
+        console.warn("No se pudo leer progreso guardado:", e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...openedDoors]));
+      } catch (e) {
+        console.warn("No se pudo guardar progreso:", e);
+      }
+    }
+
+    function getCurrentDecemberDay() {
+      if (demoUnlockAll) return 24;
+      const now = new Date();
+      if (now.getMonth() === MONTH_INDEX) {
+        return Math.min(24, Math.max(1, now.getDate()));
+      }
+      // Si se abre antes de diciembre, por defecto muestra día 1; si es posterior a diciembre, hasta 24
+      if (now.getMonth() < MONTH_INDEX) return 1;
+      return 24;
+    }
+
+    function canOpenDay(day) {
+      if (demoUnlockAll) return true;
+      const now = new Date();
+      if (now.getMonth() > MONTH_INDEX) return true;
+      if (now.getMonth() < MONTH_INDEX) return day === 1;
+      return now.getDate() >= day;
+    }
+
+    async function loadGiftsJson() {
+      try {
+        const res = await fetch("./regalos.json?v=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        giftsData = await res.json();
+      } catch (err) {
+        console.error("Error cargando regalos.json:", err);
+        giftsData = {
+          "1": {
+            texto: "Hoy empieza nuestra cuenta regresiva de diciembre. Te amo mucho, Belén."
+          }
+        };
+      }
+    }
+
+    function updateHeaderStats() {
+      const remaining = Math.max(0, TOTAL_DOORS - openedDoors.size);
+      const counterEl = document.getElementById("doors-counter");
+      counterEl.textContent = remaining === 0
+        ? "¡Abriste las 24 puertas! Tu recuerdo completo está listo."
+        : `Hay ${remaining} ${remaining === 1 ? "puerta esperándote" : "puertas esperándote"}`;
+
+      const currentDay = getCurrentDecemberDay();
+      document.getElementById("today-label").textContent = demoUnlockAll
+        ? "Modo prueba activo (todas desbloqueadas)"
+        : `Hoy: ${currentDay} de diciembre`;
+
+      // El botón de PDF solo aparece en la interfaz principal cuando se han abierto las 24 puertas
+      const pdfBtn = document.getElementById("btn-download-pdf");
+      if (openedDoors.size >= TOTAL_DOORS) {
+        pdfBtn.classList.add("visible");
+      } else {
+        pdfBtn.classList.remove("visible");
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("doors-grid");
+      grid.innerHTML = "";
+
+      const order = [9, 16, 18, 21, 20, 14, 22, 5, 11, 8, 2, 23, 10, 1, 3, 4, 15, 12, 17, 13, 6, 19, 7, 24];
+
+      order.forEach((day) => {
+        const cfg = LAYOUT_CONFIG[day] || { box: "box-crimson" };
+        const isOpened = openedDoors.has(day);
+        const isAvailable = canOpenDay(day);
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `door-card ${cfg.box === "box-24" ? "door-24" : cfg.box}`;
+        if (cfg.spanCol) card.classList.add("span-2-col");
+        if (cfg.spanRow) card.classList.add("span-2-row");
+        if (isOpened) card.classList.add("opened");
+        if (!isAvailable && !isOpened) card.style.opacity = "0.92";
+
+        card.innerHTML = `
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <div class="bow-center"></div>
+          <span class="door-num">${day}</span>
+          ${isOpened ? '<span class="opened-badge">Abierta</span>' : ""}
+        `;
+
+        card.addEventListener("click", () => handleDoorClick(day));
+        grid.appendChild(card);
+      });
+
+      updateHeaderStats();
+    }
+
+    function toEmbedUrl(url) {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      const spMatch = url.match(/open\.spotify\.com\/(track|playlist|album)\/([\w]+)/);
+      if (spMatch) return `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}`;
+      return null;
+    }
+
+    function openGiftModal(day) {
+      const gift = giftsData[String(day)] || {};
+      document.getElementById("modal-day-num").textContent = day;
+      document.getElementById("modal-door-label").textContent = `PUERTA ${day}`;
+      document.getElementById("modal-date-title").textContent = `${day} de diciembre`;
+
+      const textEl = document.getElementById("modal-text");
+      textEl.textContent = gift.texto && gift.texto.trim()
+        ? gift.texto.trim()
+        : "Este detalle aún está en preparación para ti...";
+
+      const mediaEl = document.getElementById("modal-media");
+      mediaEl.innerHTML = "";
+
+      if (gift.foto) {
+        const img = document.createElement("img");
+        img.src = gift.foto;
+        img.alt = `Recuerdo del ${day} de diciembre`;
+        mediaEl.appendChild(img);
+      }
+
+      if (gift.audio) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.src = gift.audio;
+        mediaEl.appendChild(audio);
+      }
+
+      if (gift.video) {
+        const embed = toEmbedUrl(gift.video);
+        if (embed) {
+          const iframe = document.createElement("iframe");
+          iframe.src = embed;
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          mediaEl.appendChild(iframe);
+        } else {
+          const video = document.createElement("video");
+          video.controls = true;
+          video.src = gift.video;
+          mediaEl.appendChild(video);
+        }
+      }
+
+      if (gift.vale) {
+        const valeDiv = document.createElement("div");
+        valeDiv.className = "vale-box";
+        valeDiv.innerHTML = `
+          <div class="vale-label">Vale especial</div>
+          <div style="font-weight:600;">${escapeHtml(gift.vale)}</div>
+        `;
+        mediaEl.appendChild(valeDiv);
+      }
+
+      if (gift.enlace) {
+        const embedLink = toEmbedUrl(gift.enlace);
+        if (embedLink) {
+          const iframe = document.createElement("iframe");
+          iframe.src = embedLink;
+          iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+          mediaEl.appendChild(iframe);
+        } else {
+          const a = document.createElement("a");
+          a.className = "link-pill";
+          a.href = gift.enlace;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Abrir sorpresa / enlace";
+          mediaEl.appendChild(a);
+        }
+      }
+
+      openedDoors.add(day);
+      saveProgress();
+      renderGrid();
+
+      document.getElementById("gift-modal").classList.add("active");
+    }
+
+    function handleDoorClick(day) {
+      if (canOpenDay(day) || openedDoors.has(day)) {
+        openGiftModal(day);
+      } else {
+        document.getElementById("locked-title").textContent = `La puerta ${day} aún está cerrada`;
+        document.getElementById("locked-desc").textContent =
+          `Podrás abrir este regalo a partir del ${day} de diciembre. ¡Paciencia, mi amor!`;
+        document.getElementById("locked-modal").classList.add("active");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generatePrintablePdf() {
+      const printWin = window.open("", "_blank");
+      if (!printWin) return;
+
+      let daysHtml = "";
+      for (let d = 1; d <= TOTAL_DOORS; d++) {
+        const item = giftsData[String(d)] || {};
+        daysHtml += `
+          <article style="border:1px solid #e2d5c1; border-radius:12px; padding:16px; margin-bottom:16px; background:#fffdf9; page-break-inside:avoid;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#9b0f22; font-weight:700;">Puerta ${d} · ${d} de diciembre</div>
+            <p style="font-family:'Lora',Georgia,serif; font-size:15px; line-height:1.6; color:#2b1418; white-space:pre-line; margin:10px 0;">${escapeHtml(item.texto || "")}</p>
+            ${item.vale ? `<div style="background:#fff6dc; padding:10px 12px; border-radius:8px; font-size:13px; color:#5a3b06; margin-top:8px;"><strong>Vale:</strong> ${escapeHtml(item.vale)}</div>` : ""}
+            ${item.foto ? `<div style="margin-top:10px;"><img src="${escapeHtml(item.foto)}" style="max-width:100%; max-height:240px; border-radius:8px;" /></div>` : ""}
+            <div style="text-align:right; font-style:italic; font-family:'Lora',Georgia,serif; color:#7c2735; margin-top:10px;">Con cariño, Justin</div>
+          </article>
+        `;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Recuerdo Adviento — Para Belén</title>
+        </head>
+        <body style="font-family:sans-serif; max-width:720px; margin:24px auto; padding:0 16px; color:#2b1418;">
+          <h1 style="font-family:'Lora',Georgia,serif; text-align:center; color:#4b0c18; margin-bottom:4px;">Calendario de Adviento para Belén</h1>
+          <p style="text-align:center; color:#6e5358; margin-top:0; margin-bottom:24px;">Todos nuestros 24 días — Con cariño, Justin</p>
+          ${daysHtml}
+          <script>window.onload = function() { setTimeout(function(){ window.print(); }, 350); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    // Animación de las dos puertas al pulsar "Abrir mi regalo"
+    document.getElementById("btn-enter").addEventListener("click", () => {
+      const arch = document.getElementById("door-arch");
+      const welcome = document.getElementById("welcome-screen");
+      arch.classList.add("opening");
+      setTimeout(() => {
+        welcome.classList.add("hidden-screen");
+      }, 950);
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("gift-modal").classList.remove("active");
+    });
+
+    document.getElementById("gift-modal").addEventListener("click", (e) => {
+      if (e.target.id === "gift-modal") {
+        e.currentTarget.classList.remove("active");
+      }
+    });
+
+    document.getElementById("btn-close-locked").addEventListener("click", () => {
+      document.getElementById("locked-modal").classList.remove("active");
+    });
+
+    document.getElementById("btn-ok-locked").addEventListener("click", () => {
+      document.getElementById("locked-modal").classList.remove("active");
+    });
+
+    document.getElementById("btn-download-pdf").addEventListener("click", generatePrintablePdf);
+
+    document.getElementById("btn-demo-mode").addEventListener("click", (e) => {
+      demoUnlockAll = !demoUnlockAll;
+      e.currentTarget.textContent = demoUnlockAll
+        ? "Modo prueba de fechas: ON"
+        : "Modo prueba de fechas: OFF";
+      renderGrid();
+    });
+
+    (async function init() {
+      loadSavedProgress();
+      await loadGiftsJson();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
